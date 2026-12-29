@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+import re
 import json
 import glob
 import hashlib
@@ -55,8 +56,12 @@ def create_calcurse_note(
         note_info.append(event_data["event_link"])
     if event_data["description"]["text"] is not None:
         note_info.append(event_data["description"]["text"])
-    if len(event_data["description"]["links"]) > 0:
-        note_info.append("\n".join([a["email"] for a in event_data["attendees"]]))
+    if links := event_data["description"]["links"]:
+        # Older indexes included every anchor attribute. Keep absolute URLs.
+        note_info.extend(
+            link for link in links if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", link)
+        )
+        note_info.extend(a["email"] for a in event_data["attendees"])
     note = "\n".join(note_info)
     sha = hashlib.sha1(note.encode()).hexdigest()
     target = notes_dir / sha

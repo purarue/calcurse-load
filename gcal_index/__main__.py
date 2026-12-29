@@ -65,13 +65,9 @@ def _parse_html_description(htmlstr: str | None) -> Json:
     if htmlstr is None:
         return data
     root: html.HtmlElement = html.fromstring(htmlstr)
-    # filter all 'a' elements, get the link values, chain them together and remove items with no links
-    data["links"] = list(
-        filter(
-            lambda h: h is not None,
-            chain(*[link.values() for link in root.cssselect("a")]),
-        )
-    )
+    data["links"] = [
+        href for link in root.cssselect("a") if (href := link.get("href"))
+    ]
     text_lines: list[str] = [t.strip() for t in root.itertext() if t is not None]
     data["text"] = "\n".join(text_lines)
     return data

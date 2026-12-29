@@ -56,7 +56,7 @@ warn_return_any = true
 warn_unreachable = true
 
 [tool.pytest.ini_options]
-addopts = "--doctest-modules calcurse_load"
+addopts = "--doctest-modules calcurse_load tests"
 
 [tool.setuptools.packages.find]
 include = ["calcurse_load", "calcurse_load.*", "gcal_index"]
